@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuMind — Knowledge Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0a1f3a',
+              800: '#0f2a4a',
+              700: '#14365e',
+              600: '#1a4272',
+              500: '#1e4d87',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-sans bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Bar -->
+  <header class="bg-navy-800 text-white flex items-center justify-between px-6 py-3 shadow-lg z-10 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-400 rounded-lg flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <span class="text-xl font-bold tracking-tight">DocuMind</span>
+      <span class="text-xs text-blue-300 bg-navy-700 px-2 py-0.5 rounded-full font-medium">KMS</span>
+    </div>
+    <div class="flex items-center gap-4 text-sm text-blue-200">
+      <button id="btn-show-log"
+        class="flex items-center gap-1.5 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-navy-700"
+        onclick="toggleLogPanel()">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        Knowledge Log
+      </button>
+      <span class="text-blue-300">|</span>
+      <span class="text-blue-300 text-xs">S2 Informatika · KMS 2026</span>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="flex flex-1 overflow-hidden">
+
+    <!-- LEFT PANEL — Source Guide (30%) -->
+    <aside class="w-[30%] min-w-[280px] max-w-[380px] bg-navy-800 flex flex-col border-r border-navy-700 shrink-0">
+
+      <!-- Panel Header -->
+      <div class="px-5 py-4 border-b border-navy-700">
+        <h2 class="text-white font-semibold text-sm uppercase tracking-widest mb-3">Source Guide</h2>
+
+        <!-- Upload Button -->
+        <button id="btn-upload"
+          onclick="document.getElementById('file-input').click()"
+          class="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-400 text-white font-medium text-sm px-4 py-2.5 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 4v16m8-8H4" />
+          </svg>
+          Tambah Sumber
+        </button>
+        <input type="file" id="file-input" accept=".pdf,.txt" multiple class="hidden" onchange="handleFileUpload(event)" />
+        <p class="text-blue-300 text-xs mt-2 text-center">PDF atau TXT · Maks. 10MB</p>
+      </div>
+
+      <!-- Document List -->
+      <div class="flex-1 overflow-y-auto px-3 py-3 space-y-2" id="document-list">
+
+        <!-- Empty state -->
+        <div id="empty-state" class="flex flex-col items-center justify-center h-48 text-center px-4">
+          <div class="w-14 h-14 bg-navy-700 rounded-2xl flex items-center justify-center mb-3">
+            <svg class="w-7 h-7 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p class="text-blue-300 text-sm font-medium">Belum ada dokumen</p>
+          <p class="text-blue-400 text-xs mt-1 leading-relaxed">Upload PDF atau TXT untuk mulai menganalisis pengetahuan</p>
+        </div>
+
+      </div>
+
+      <!-- Stats Footer -->
+      <div class="px-5 py-3 border-t border-navy-700">
+        <div class="flex justify-between text-xs text-blue-400">
+          <span><span id="doc-count" class="text-blue-200 font-semibold">0</span> dokumen</span>
+          <span><span id="qa-count" class="text-blue-200 font-semibold">0</span> Q&A tersimpan</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL — AI Workspace (70%) -->
+    <section class="flex-1 flex flex-col bg-white overflow-hidden">
+
+      <!-- Chat Header -->
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div>
+          <h1 class="text-gray-800 font-semibold text-base">Ruang Kerja AI</h1>
+          <p class="text-gray-400 text-xs mt-0.5">Tanya apa saja tentang dokumen yang sudah diupload</p>
+        </div>
+        <div id="ai-status" class="hidden items-center gap-2 text-xs text-blue-500 bg-blue-50 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></span>
+          AI Sedang Menganalisis...
+        </div>
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4" id="chat-messages">
+
+        <!-- Welcome message -->
+        <div id="welcome-msg" class="flex flex-col items-center justify-center h-full text-center py-16">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-blue-200 rounded-3xl flex items-center justify-center mb-4 shadow-sm">
+            <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+          </div>
+          <h2 class="text-gray-700 font-semibold text-lg mb-2">Selamat Datang di DocuMind</h2>
+          <p class="text-gray-400 text-sm max-w-sm leading-relaxed">
+            Upload dokumen PDF atau TXT di panel kiri, lalu ajukan pertanyaan tentang isinya di sini.
+          </p>
+          <div class="mt-6 flex flex-col gap-2 w-full max-w-sm">
+            <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">Contoh pertanyaan</p>
+            <button onclick="setSampleQuestion('Apa inti dari dokumen ini?')"
+              class="sample-question text-left text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-xl transition-colors">
+              "Apa inti dari dokumen ini?"
+            </button>
+            <button onclick="setSampleQuestion('Ringkas poin-poin penting dari dokumen.')"
+              class="sample-question text-left text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-xl transition-colors">
+              "Ringkas poin-poin penting dari dokumen."
+            </button>
+            <button onclick="setSampleQuestion('Jelaskan konsep utama yang dibahas.')"
+              class="sample-question text-left text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 px-4 py-2.5 rounded-xl transition-colors">
+              "Jelaskan konsep utama yang dibahas."
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="px-6 py-4 border-t border-gray-100 bg-white shrink-0">
+        <div class="flex gap-3 items-end max-w-4xl mx-auto">
+          <div class="flex-1 relative">
+            <textarea id="chat-input"
+              placeholder="Tanya tentang dokumen Anda..."
+              rows="1"
+              class="w-full resize-none bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 pr-12 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all leading-relaxed"
+              onkeydown="handleKeyDown(event)"
+              oninput="autoResize(this)"></textarea>
+          </div>
+          <button id="btn-send"
+            onclick="sendMessage()"
+            class="shrink-0 w-11 h-11 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-200 disabled:cursor-not-allowed text-white rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-95 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </div>
+        <p class="text-xs text-gray-300 text-center mt-2">Enter untuk kirim · Shift+Enter untuk baris baru</p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- KNOWLEDGE LOG PANEL (slide-in from right) -->
+  <div id="log-panel"
+    class="fixed top-0 right-0 h-full w-96 bg-white shadow-2xl z-50 flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
+    <div class="flex items-center justify-between px-5 py-4 bg-navy-800 text-white shrink-0">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <h3 class="font-semibold text-sm">Knowledge Log</h3>
+      </div>
+      <button onclick="toggleLogPanel()" class="text-blue-300 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-4 py-4 space-y-3" id="log-list">
+      <div id="log-empty" class="flex flex-col items-center justify-center h-48 text-center">
+        <p class="text-gray-400 text-sm">Belum ada riwayat Q&A</p>
+        <p class="text-gray-300 text-xs mt-1">Mulai bertanya untuk merekam pengetahuan</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay for log panel -->
+  <div id="log-overlay"
+    class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden"
+    onclick="toggleLogPanel()"></div>
+
+  <!-- Upload Progress Toast -->
+  <div id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-gray-900 text-white text-sm px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 min-w-[240px]">
+      <span id="toast-icon" class="text-base">⏳</span>
+      <span id="toast-msg">Memproses dokumen...</span>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

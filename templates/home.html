@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nalar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+    }
+  </script>
+</head>
+<body class="font-sans bg-[#1A1F2E] min-h-screen">
+
+  <!-- Header -->
+  <header class="flex items-center justify-between px-6 sm:px-10 border-b border-white/[0.06]" style="height:60px">
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#1A73E8] flex items-center justify-center shadow-md shadow-[#1A73E8]/30">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-white font-bold text-lg tracking-tight leading-tight">Nalar</p>
+          <p class="text-white/40 text-xs leading-none hidden sm:block">Pahami ribuan halaman dalam seketika</p>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="hidden sm:flex items-center gap-1">
+        <a href="/"
+          class="px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-white/[0.1] transition-all">
+          Beranda
+        </a>
+        <a href="/knowledge-log"
+          class="px-4 py-1.5 rounded-full text-sm font-medium text-white/50 hover:text-white/80 hover:bg-white/[0.06] transition-all">
+          Knowledge Log
+        </a>
+      </nav>
+    </div>
+
+    <button onclick="window.location.href='/chat'"
+      class="flex items-center gap-2 bg-[#1A73E8] hover:bg-[#1558B0] text-white font-semibold text-sm px-5 py-2.5 rounded-full transition-colors shadow-lg shadow-[#1A73E8]/25 active:scale-[0.97]">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+      </svg>
+      <span class="hidden sm:inline">Buat baru</span>
+      <span class="sm:hidden">Baru</span>
+    </button>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-[1600px] mx-auto px-6 sm:px-10 py-8 sm:py-10">
+
+    <!-- Toolbar -->
+    <div class="flex items-center gap-3 mb-8">
+      <div class="flex items-center gap-1 bg-white/[0.05] rounded-full p-1">
+        <button id="tab-all" onclick="setTab('all')"
+          class="tab-btn active-tab px-5 py-2 rounded-full text-sm font-semibold transition-all">
+          Semua
+        </button>
+        <button id="tab-mine" onclick="setTab('mine')"
+          class="tab-btn px-5 py-2 rounded-full text-sm font-semibold transition-all">
+          Notebook saya
+        </button>
+      </div>
+    </div>
+
+    <!-- Notebooks grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5" id="notebooks-grid">
+
+      <!-- New notebook card -->
+      <div onclick="window.location.href='/chat'"
+        class="group cursor-pointer rounded-2xl border-2 border-dashed border-white/[0.1] hover:border-[#1A73E8]/50 hover:bg-[#1A73E8]/[0.04] transition-all h-[220px] flex flex-col items-center justify-center gap-3">
+        <div class="w-14 h-14 rounded-full border-2 border-white/[0.1] group-hover:border-[#1A73E8]/40 group-hover:bg-[#1A73E8]/10 flex items-center justify-center transition-all">
+          <svg class="w-6 h-6 text-white/25 group-hover:text-[#1A73E8] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+        </div>
+        <span class="text-white/30 group-hover:text-[#1A73E8] text-sm font-medium transition-colors text-center px-3">Buat notebook baru</span>
+      </div>
+
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+      <div class="w-16 h-16 bg-white/[0.04] rounded-2xl flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <p class="text-white/60 font-semibold mb-1">Belum ada notebook</p>
+      <p class="text-white/30 text-sm max-w-xs">Buat notebook pertama dan mulai eksplorasi dokumenmu.</p>
+      <button onclick="window.location.href='/chat'"
+        class="mt-5 bg-[#1A73E8] hover:bg-[#1558B0] text-white font-semibold text-sm px-5 py-2 rounded-full transition-colors shadow-lg shadow-[#1A73E8]/20">
+        Buat notebook pertama
+      </button>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/static/js/home.js"></script>
+</body>
+</html>
